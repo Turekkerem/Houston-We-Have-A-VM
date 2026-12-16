@@ -15,7 +15,7 @@ A modular Windows C++17 environment and analysis-tool detector (Red Team / anti-
   * `VIRTUAL ENVIRONMENT` (`VirtualMachine`): `score >= 70` (when no debugger is attached)
   * `SUSPICIOUS` (`Suspicious`): `45 <= score < 70`
   * `PROBABLY PHYSICAL MACHINE` (`ProbablyBareMetal`): `25 <= score < 45`
-  * `PHYSICAL MACHINE` (`BareMetal`): `score < 25`
+  * `PHYSICAL MACHINE` (`BareMetal`): `score < 25`[cite: 7, 12]
 
 ---
 
@@ -24,9 +24,9 @@ A modular Windows C++17 environment and analysis-tool detector (Red Team / anti-
 ```text
 .
 ├── main.cpp                      # CLI parsing, module orchestration, scoring, console formatting
-├── wmi.cpp                       # Shared WMI (ROOT\CIMV2) COM connection and WQL query helper
-├── registry.cpp                  # Shared Windows Registry helpers (KEY_READ | KEY_WOW64_64KEY)
-├── Modules/                      # Detection modules (vmdet::mod::*)
+├── Modules/                      # All non-main C++ sources (shared helpers + detection modules)
+│   ├── wmi.cpp                   # Shared WMI (ROOT\CIMV2) COM connection and WQL query helper
+│   ├── registry.cpp              # Shared Windows Registry helpers (KEY_READ | KEY_WOW64_64KEY)
 │   ├── audio.cpp                 # Win32_SoundDevice virtual audio checks
 │   ├── cpu.cpp                   # CPUID hypervisor bit, 0x40000000 vendor signatures, brand, logical CPU count
 │   ├── debugger.cpp              # API/PEB/heap/DRx/parent-process/privilege/window checks
@@ -52,10 +52,10 @@ A modular Windows C++17 environment and analysis-tool detector (Red Team / anti-
 
 ## Building
 
-The project targets Windows (`_WIN32_WINNT=0x0601`) and uses C++17 with MinGW-w64 (`g++`), with detection modules placed under `Modules/`.
+The project targets Windows (`_WIN32_WINNT=0x0601`) and uses C++17 with MinGW-w64 (`g++`), with `main.cpp` in the project root and all remaining `.cpp` sources placed under `Modules/`.
 
 ```bash
-g++ -std=c++17 -O2 -municode -static -static-libgcc -static-libstdc++ -D_WIN32_WINNT=0x0601 main.cpp wmi.cpp registry.cpp Modules/*.cpp -o vm_detector.exe -liphlpapi -lwbemuuid -lole32 -loleaut32 -lnetapi32 -lpsapi -ladvapi32 -lws2_32
+g++ -std=c++17 -O2 -municode -static -static-libgcc -static-libstdc++ -D_WIN32_WINNT=0x0601 main.cpp Modules/*.cpp -o vm_detector.exe -liphlpapi -lwbemuuid -lole32 -loleaut32 -lnetapi32 -lpsapi -ladvapi32 -lws2_32
 ```
 
 ### Linked Libraries
@@ -64,7 +64,7 @@ g++ -std=c++17 -O2 -municode -static -static-libgcc -static-libstdc++ -D_WIN32_W
 * `netapi32` — local share enumeration
 * `psapi` — loaded module enumeration in the current process
 * `advapi32` — registry and token privilege queries
-* `ws2_32` — byte-order helpers (`ntohs`)
+* `ws2_32` — byte-order helpers (`ntohs`)[cite: 9, 10, 12, 14, 18]
 
 ---
 
@@ -80,7 +80,7 @@ Usage: vmdetect.exe [--simple | --detailed | --howmany]
 
 * **Exit codes:**
   * `--simple` and `--help` exit with `0` on valid invocation (`2` on invalid CLI flags)
-  * `--detailed` and `--howmany` return `0` when the verdict is `BareMetal` (`PHYSICAL MACHINE`), and `1` otherwise
+  * `--detailed` and `--howmany` return `0` when the verdict is `BareMetal` (`PHYSICAL MACHINE`), and `1` otherwise[cite: 7]
 
 ---
 
@@ -89,17 +89,17 @@ Usage: vmdetect.exe [--simple | --detailed | --howmany]
 ### `Images/good.png` — Physical Host (`Result: 4/100`, `PHYSICAL MACHINE`)
 Baseline run on a physical machine showing normal hardware/OS telemetry (`Intel(R) UHD Graphics`, `1920x1080 @60 Hz`, `Realtek` / `Nahimic` audio) and a `PHYSICAL MACHINE` verdict.
 
-![Physical host baseline output](Images/good.png)
+![Physical host baseline output](Images/good.png)[cite: 19]
 
 ### `Images/Screenshot2.png` — VirtualBox VM with Active Analysis Tools (`Result: 100/100`, `VIRTUAL ENVIRONMENT`)
 VM report showing active analysis tools (`PEiD.exe`, `pestudio.exe`, `WinDbg`), VirtualBox ACPI/PCI entries, `1024x768 @64 Hz` display, and `VIRTUAL ENVIRONMENT` verdict.
 
-![VirtualBox report with analysis tools and ACPI/PCI/monitor/debugger findings](Images/Screenshot2.png)
+![VirtualBox report with analysis tools and ACPI/PCI/monitor/debugger findings](Images/Screenshot2.png)[cite: 21]
 
 ### `Images/Screenshot3.png` — VirtualBox VM Hardware & System Telemetry (`VIRTUAL ENVIRONMENT`)
 VM report showing `VBoxVBoxVBox` CPU signature, `innotek GmbH | VirtualBox` firmware/BIOS, `VBOX HARDDISK`, VirtualBox MAC prefix `08:00:27:...`, network listeners/shares, and RAM details.
 
-![VirtualBox report with CPU, firmware, disk, NIC, network, and RAM findings](Images/Screenshot3.png)
+![VirtualBox report with CPU, firmware, disk, NIC, network, and RAM findings](Images/Screenshot3.png)[cite: 22]
 
 ---
 
