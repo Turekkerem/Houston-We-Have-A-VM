@@ -43,8 +43,9 @@ A modular Windows C++17 environment and analysis-tool detector (Red Team / anti-
 │   ├── timing.cpp                # Sleep(1) overshoot, RDTSC vs QPC frequency check, GetSystemTimes idle ratio
 │   └── usb.cpp                   # Win32_USBController, USBSTOR history, Enum\USB virtual device IDs
 └── Images/
-    ├── Screenshot2.png           # Sample VM report with active RE tools (PEiD.exe, pestudio.exe) & ACPI keys
-    └── Screenshot3.png           # Sample VM report (CPU, Firmware, Disk, NIC, Network, RAM on VirtualBox)
+    ├── good.png                  # Sample output on a physical Windows host (PHYSICAL MACHINE)
+    ├── Screenshot2.png           # Sample VM report with active RE tools, ACPI/PCI/Monitor/Debugger checks
+    └── Screenshot3.png           # Sample VM report with CPU, Firmware, Disk, NIC, Network & RAM checks
 ```
 
 ---
@@ -85,15 +86,20 @@ Usage: vmdetect.exe [--simple | --detailed | --howmany]
 
 ## Screenshots & Sample Outputs
 
-### `Images/Screenshot2.png` — Active Analysis Tools, Registry/ACPI, PCI, Monitor & Debugger Indicators
-Shows a VirtualBox VM report (`Result: 100/100`, `Verdict: VIRTUAL ENVIRONMENT`) highlighting active reverse-engineering processes (`PEiD.exe` `+18`, `pestudio.exe` `+20`, `135` processes), hypervisor ACPI keys (`HARDWARE\ACPI\DSDT\VBOX__` `+35`, `HARDWARE\ACPI\FADT\VBOX__` `+35`), virtual PCI devices (`VEN_80EE` `+30`), single graphic adapter (`+8`) with `1024x768 @64 Hz` resolution (`+12`), `SeDebugPrivilege`, `WinDbg` tool window (`+15`), and `Sleep(1)` overshoot (`average 16 ms`).
+### `Images/good.png` — Physical Host (`Result: 4/100`, `PHYSICAL MACHINE`)
+Baseline run on a physical machine showing normal hardware/OS telemetry (`Intel(R) UHD Graphics`, `1920x1080 @60 Hz`, `Realtek` / `Nahimic` audio) and a `PHYSICAL MACHINE` verdict.
 
-![Screenshot2 — Active analysis tools, ACPI registry keys, PCI, monitor, and debugger indicators](Images/Screenshot2.png)
+![Physical host baseline output](Images/good.png)
 
-### `Images/Screenshot3.png` — CPU, Firmware, Disk, NIC, Network & RAM Indicators on VirtualBox
-Shows VirtualBox hardware and system telemetry including `CPUID hypervisor bit` (`+3`) and `VBoxVBoxVBox` signature (`+40`), `innotek GmbH | VirtualBox` computer and BIOS (`+40` each), `Oracle Corporation | VirtualBox` motherboard (`+35`), `VBOX HARDDISK` (`+35`) alongside a `SanDisk 3.2Gen1` USB drive (`208.9 GB` total), VirtualBox MAC OUI `08:00:27:4B:7C:D4` (`+5`), listening TCP ports and `IPC$` share, and `7 GB` physical RAM.
+### `Images/Screenshot2.png` — VirtualBox VM with Active Analysis Tools (`Result: 100/100`, `VIRTUAL ENVIRONMENT`)
+VM report showing active analysis tools (`PEiD.exe`, `pestudio.exe`, `WinDbg`), VirtualBox ACPI/PCI entries, `1024x768 @64 Hz` display, and `VIRTUAL ENVIRONMENT` verdict.
 
-![Screenshot3 — CPU, firmware, disk, NIC, network, and RAM findings on VirtualBox](Images/Screenshot3.png)
+![VirtualBox report with analysis tools and ACPI/PCI/monitor/debugger findings](Images/Screenshot2.png)
+
+### `Images/Screenshot3.png` — VirtualBox VM Hardware & System Telemetry (`VIRTUAL ENVIRONMENT`)
+VM report showing `VBoxVBoxVBox` CPU signature, `innotek GmbH | VirtualBox` firmware/BIOS, `VBOX HARDDISK`, VirtualBox MAC prefix `08:00:27:...`, network listeners/shares, and RAM details.
+
+![VirtualBox report with CPU, firmware, disk, NIC, network, and RAM findings](Images/Screenshot3.png)
 
 ---
 
