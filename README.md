@@ -15,7 +15,7 @@ A modular Windows C++17 environment and analysis-tool detector (Red Team / anti-
   * `VIRTUAL ENVIRONMENT` (`VirtualMachine`): `score >= 70` (when no debugger is attached)
   * `SUSPICIOUS` (`Suspicious`): `45 <= score < 70`
   * `PROBABLY PHYSICAL MACHINE` (`ProbablyBareMetal`): `25 <= score < 45`
-  * `PHYSICAL MACHINE` (`BareMetal`): `score < 25`[cite: 7, 12]
+  * `PHYSICAL MACHINE` (`BareMetal`): `score < 25`
 
 ---
 
@@ -63,7 +63,7 @@ g++ -std=c++17 -O2 -municode -static -static-libgcc -static-libstdc++ -D_WIN32_W
 * `netapi32` — local share enumeration
 * `psapi` — loaded module enumeration in the current process
 * `advapi32` — registry and token privilege queries
-* `ws2_32` — byte-order helpers (`ntohs`)[cite: 9, 10, 12, 14, 18]
+* `ws2_32` — byte-order helpers (`ntohs`)
 
 ---
 
@@ -79,7 +79,7 @@ Usage: vmdetect.exe [--simple | --detailed | --howmany]
 
 * **Exit codes:**
   * `--simple` and `--help` exit with `0` on valid invocation (`2` on invalid CLI flags)
-  * `--detailed` and `--howmany` return `0` when the verdict is `BareMetal` (`PHYSICAL MACHINE`), and `1` otherwise[cite: 7]
+  * `--detailed` and `--howmany` return `0` when the verdict is `BareMetal` (`PHYSICAL MACHINE`), and `1` otherwise
 
 ---
 
@@ -88,12 +88,12 @@ Usage: vmdetect.exe [--simple | --detailed | --howmany]
 ### `Images/Screenshot2.png` — Active Analysis Tools, Registry/ACPI, PCI, Monitor & Debugger Indicators
 Shows a VirtualBox VM report (`Result: 100/100`, `Verdict: VIRTUAL ENVIRONMENT`) highlighting active reverse-engineering processes (`PEiD.exe` `+18`, `pestudio.exe` `+20`, `135` processes), hypervisor ACPI keys (`HARDWARE\ACPI\DSDT\VBOX__` `+35`, `HARDWARE\ACPI\FADT\VBOX__` `+35`), virtual PCI devices (`VEN_80EE` `+30`), single graphic adapter (`+8`) with `1024x768 @64 Hz` resolution (`+12`), `SeDebugPrivilege`, `WinDbg` tool window (`+15`), and `Sleep(1)` overshoot (`average 16 ms`).
 
-![Screenshot2 — Active analysis tools, ACPI registry keys, PCI, monitor, and debugger indicators](Images/Screenshot2.png)[cite: 21]
+![Screenshot2 — Active analysis tools, ACPI registry keys, PCI, monitor, and debugger indicators](Images/Screenshot2.png)
 
 ### `Images/Screenshot3.png` — CPU, Firmware, Disk, NIC, Network & RAM Indicators on VirtualBox
 Shows VirtualBox hardware and system telemetry including `CPUID hypervisor bit` (`+3`) and `VBoxVBoxVBox` signature (`+40`), `innotek GmbH | VirtualBox` computer and BIOS (`+40` each), `Oracle Corporation | VirtualBox` motherboard (`+35`), `VBOX HARDDISK` (`+35`) alongside a `SanDisk 3.2Gen1` USB drive (`208.9 GB` total), VirtualBox MAC OUI `08:00:27:4B:7C:D4` (`+5`), listening TCP ports and `IPC$` share, and `7 GB` physical RAM.
 
-![Screenshot3 — CPU, firmware, disk, NIC, network, and RAM findings on VirtualBox](Images/Screenshot3.png)[cite: 22]
+![Screenshot3 — CPU, firmware, disk, NIC, network, and RAM findings on VirtualBox](Images/Screenshot3.png)
 
 ---
 
@@ -106,4 +106,4 @@ The planned **Blue Team** companion toolkit aims to take the exact indicators su
 * **Hardware & Firmware Profile Alignment:** tuning VM hardware settings, display resolution, and SMBIOS/DMI/ACPI/registry identifiers where supported by the hypervisor/guest setup
 * **Network & Interface Blending:** adjusting MAC addresses/adapters and host/network configuration to avoid obvious default virtualization fingerprints
 * **Environment & Tooling Hygiene:** reducing unnecessary guest/analysis indicators exposed to sample processes during dynamic analysis while preserving analyst workflows
-* **Validation Loop:** running `vm_detector.exe --detailed` and `vm_detector.exe --howmany` before and after hardening to verify score reduction and `PHYSICAL MACHINE` classification[cite: 7]
+* **Validation Loop:** running `vm_detector.exe --detailed` and `vm_detector.exe --howmany` before and after hardening to verify score reduction and `PHYSICAL MACHINE` classification
