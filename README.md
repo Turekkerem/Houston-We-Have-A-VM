@@ -15,7 +15,7 @@ A modular Windows C++17 environment and analysis-tool detector (Red Team / anti-
   * `VIRTUAL ENVIRONMENT` (`VirtualMachine`): `score >= 70` (when no debugger is attached)
   * `SUSPICIOUS` (`Suspicious`): `45 <= score < 70`
   * `PROBABLY PHYSICAL MACHINE` (`ProbablyBareMetal`): `25 <= score < 45`
-  * `PHYSICAL MACHINE` (`BareMetal`): `score < 25`[cite: 7, 12]
+  * `PHYSICAL MACHINE` (`BareMetal`): `score < 25`
 
 ---
 
@@ -64,7 +64,7 @@ g++ -std=c++17 -O2 -municode -static -static-libgcc -static-libstdc++ -D_WIN32_W
 * `netapi32` — local share enumeration
 * `psapi` — loaded module enumeration in the current process
 * `advapi32` — registry and token privilege queries
-* `ws2_32` — byte-order helpers (`ntohs`)[cite: 9, 10, 12, 14, 18]
+* `ws2_32` — byte-order helpers (`ntohs`)
 
 ---
 
@@ -80,7 +80,7 @@ Usage: vmdetect.exe [--simple | --detailed | --howmany]
 
 * **Exit codes:**
   * `--simple` and `--help` exit with `0` on valid invocation (`2` on invalid CLI flags)
-  * `--detailed` and `--howmany` return `0` when the verdict is `BareMetal` (`PHYSICAL MACHINE`), and `1` otherwise[cite: 7]
+  * `--detailed` and `--howmany` return `0` when the verdict is `BareMetal` (`PHYSICAL MACHINE`), and `1` otherwise
 
 ---
 
@@ -89,17 +89,17 @@ Usage: vmdetect.exe [--simple | --detailed | --howmany]
 ### `Images/good.png` — Physical Host (`Result: 4/100`, `PHYSICAL MACHINE`)
 Baseline run on a physical machine showing normal hardware/OS telemetry (`Intel(R) UHD Graphics`, `1920x1080 @60 Hz`, `Realtek` / `Nahimic` audio) and a `PHYSICAL MACHINE` verdict.
 
-![Physical host baseline output](Images/good.png)[cite: 19]
+![Physical host baseline output](Images/good.png)
 
 ### `Images/Screenshot2.png` — VirtualBox VM with Active Analysis Tools (`Result: 100/100`, `VIRTUAL ENVIRONMENT`)
 VM report showing active analysis tools (`PEiD.exe`, `pestudio.exe`, `WinDbg`), VirtualBox ACPI/PCI entries, `1024x768 @64 Hz` display, and `VIRTUAL ENVIRONMENT` verdict.
 
-![VirtualBox report with analysis tools and ACPI/PCI/monitor/debugger findings](Images/Screenshot2.png)[cite: 21]
+![VirtualBox report with analysis tools and ACPI/PCI/monitor/debugger findings](Images/Screenshot2.png)
 
 ### `Images/Screenshot3.png` — VirtualBox VM Hardware & System Telemetry (`VIRTUAL ENVIRONMENT`)
 VM report showing `VBoxVBoxVBox` CPU signature, `innotek GmbH | VirtualBox` firmware/BIOS, `VBOX HARDDISK`, VirtualBox MAC prefix `08:00:27:...`, network listeners/shares, and RAM details.
 
-![VirtualBox report with CPU, firmware, disk, NIC, network, and RAM findings](Images/Screenshot3.png)[cite: 22]
+![VirtualBox report with CPU, firmware, disk, NIC, network, and RAM findings](Images/Screenshot3.png)
 
 ---
 
