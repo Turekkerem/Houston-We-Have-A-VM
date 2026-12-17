@@ -10,23 +10,7 @@
 #include <cstdio>
 #include <intrin.h>
 
-namespace vmdet {
-enum class Category : unsigned char {
-    Cpu, Firmware, Disk, Nic, Network, Ram, Process,
-    Registry, Filesystem, Device, Monitor, Audio, Usb, Debugger, Timing
-};
-struct Finding {
-    Category     category;
-    std::wstring name;
-    std::wstring detail;
-    int          weight;
-    bool         fatal;
-};
-using Findings = std::vector<Finding>;
-inline void Add(Findings& out, Category c, std::wstring n, std::wstring d, int w, bool f = false) {
-    out.push_back(Finding{ c, std::move(n), std::move(d), w, f });
-}
-} // namespace vmdet
+#include "vmdet.hpp"
 
 namespace vmdet::mod::timing {
 
@@ -49,12 +33,12 @@ Findings Run() {
     Findings out;
 
     unsigned long long overshoot = 0;
-    for (int i = 0; i < 30; ++i) {
+    for (int i = 0; i < 10; ++i) {
         const ULONGLONG t0 = ::GetTickCount64();
         ::Sleep(1);
         overshoot += ::GetTickCount64() - t0;
     }
-    const unsigned long long avg = overshoot / 30;
+    const unsigned long long avg = overshoot / 10;
     if (avg >= 4)
         Add(out, Category::Timing, L"Sleep(1) overshoot", Fmt(L"average %llu ms", avg), 0);
 
@@ -62,7 +46,7 @@ Findings Run() {
     ::QueryPerformanceFrequency(&freq);
     ::QueryPerformanceCounter(&q0);
     const unsigned long long t0 = Tsc();
-    ::Sleep(50);
+    ::Sleep(10);
     ::QueryPerformanceCounter(&q1);
     const unsigned long long t1 = Tsc();
 

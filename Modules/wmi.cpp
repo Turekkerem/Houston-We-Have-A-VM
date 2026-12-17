@@ -12,6 +12,7 @@ namespace {
 
 IWbemServices* g_services = nullptr;
 bool           g_tried = false;
+bool           g_comInitialized = false;
 
 std::wstring VariantToStr(VARIANT& v) {
     switch (v.vt) {
@@ -22,7 +23,12 @@ std::wstring VariantToStr(VARIANT& v) {
     case VT_UI2:   return std::to_wstring(v.uiVal);
     case VT_UI4:   return std::to_wstring(v.ulVal);
     case VT_UI8:   return std::to_wstring(v.ullVal);
+    case VT_I1:    return std::to_wstring(v.cVal);
+    case VT_I2:    return std::to_wstring(v.iVal);
     case VT_I4:    return std::to_wstring(v.lVal);
+    case VT_I8:    return std::to_wstring(v.llVal);
+    case VT_R4:    return std::to_wstring(v.fltVal);
+    case VT_R8:    return std::to_wstring(v.dblVal);
     case VT_BOOL:  return v.boolVal ? L"true" : L"false";
     case VT_ARRAY | VT_UI2: {
         std::wstring out;
@@ -54,11 +60,16 @@ bool Connect() {
     g_tried = true;
 
     const HRESULT hrCom = ::CoInitializeEx(nullptr, COINIT_MULTITHREADED);
-    if (hrCom == RPC_E_CHANGED_MODE)
-        ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+    if (SUCCEEDED(hrCom)) {
+        g_comInitialized = true;
+    } else if (hrCom != RPC_E_CHANGED_MODE) {
+        return false;
+    }
 
-    ::CoInitializeSecurity(nullptr, -1, nullptr, nullptr, RPC_C_AUTHN_LEVEL_DEFAULT,
-                           RPC_C_IMP_LEVEL_IMPERSONATE, nullptr, EOAC_NONE, nullptr);
+    const HRESULT hrSecurity = ::CoInitializeSecurity(nullptr, -1, nullptr, nullptr,
+        RPC_C_AUTHN_LEVEL_DEFAULT, RPC_C_IMP_LEVEL_IMPERSONATE, nullptr, EOAC_NONE, nullptr);
+    if (FAILED(hrSecurity) && hrSecurity != RPC_E_TOO_LATE)
+        return false;
 
     IWbemLocator* locator = nullptr;
     if (FAILED(::CoCreateInstance(CLSID_WbemLocator, nullptr, CLSCTX_INPROC_SERVER,
@@ -66,17 +77,28 @@ bool Connect() {
         return false;
 
     BSTR ns = ::SysAllocString(L"ROOT\\CIMV2");
+    if (!ns) {
+        locator->Release();
+        return false;
+    }
     const HRESULT hr = locator->ConnectServer(ns, nullptr, nullptr, nullptr, 0, nullptr, nullptr, &g_services);
     ::SysFreeString(ns);
     locator->Release();
 
     if (FAILED(hr) || !g_services) {
+        if (g_services) g_services->Release();
         g_services = nullptr;
         return false;
     }
 
-    ::CoSetProxyBlanket(g_services, RPC_C_AUTHN_WINNT, RPC_C_AUTHZ_NONE, nullptr,
-                        RPC_C_AUTHN_LEVEL_CALL, RPC_C_IMP_LEVEL_IMPERSONATE, nullptr, EOAC_NONE);
+    const HRESULT hrBlanket = ::CoSetProxyBlanket(
+        g_services, RPC_C_AUTHN_WINNT, RPC_C_AUTHZ_NONE, nullptr,
+        RPC_C_AUTHN_LEVEL_CALL, RPC_C_IMP_LEVEL_IMPERSONATE, nullptr, EOAC_NONE);
+    if (FAILED(hrBlanket)) {
+        g_services->Release();
+        g_services = nullptr;
+        return false;
+    }
     return true;
 }
 
@@ -132,5 +154,16 @@ std::wstring First(const std::wstring& wql, const std::wstring& prop) {
 }
 
 bool Available() { return Connect(); }
+
+void Shutdown() {
+    if (g_services) {
+        g_services->Release();
+        g_services = nullptr;
+    }
+    if (g_comInitialized) {
+        ::CoUninitialize();
+        g_comInitialized = false;
+    }
+}
 
 } // namespace vmdet::wmi

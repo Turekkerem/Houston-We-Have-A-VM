@@ -8,23 +8,7 @@
 #include <utility>
 #include <cwchar>
 
-namespace vmdet {
-enum class Category : unsigned char {
-    Cpu, Firmware, Disk, Nic, Network, Ram, Process,
-    Registry, Filesystem, Device, Monitor, Audio, Usb, Debugger, Timing
-};
-struct Finding {
-    Category     category;
-    std::wstring name;
-    std::wstring detail;
-    int          weight;
-    bool         fatal;
-};
-using Findings = std::vector<Finding>;
-inline void Add(Findings& out, Category c, std::wstring n, std::wstring d, int w, bool f = false) {
-    out.push_back(Finding{ c, std::move(n), std::move(d), w, f });
-}
-} // namespace vmdet
+#include "vmdet.hpp"
 
 namespace vmdet::wmi {
 using Row = std::map<std::wstring, std::wstring>;
@@ -59,7 +43,7 @@ Findings Run() {
         Add(out, Category::Audio, L"Audio device", name, 0);
         if (ContainsAny(name + L" " + Field(row, L"Manufacturer") + L" " + Field(row, L"ProductName"),
                 { L"VirtualBox", L"VMware", L"Hyper-V", L"QEMU", L"Virtual Audio" }))
-            Add(out, Category::Audio, L"Virtual audio card", name, 30);
+            Add(out, Category::Audio, L"Virtual audio card", name, 15);
     }
 
     return out;

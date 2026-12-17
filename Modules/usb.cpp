@@ -9,23 +9,7 @@
 #include <utility>
 #include <cwchar>
 
-namespace vmdet {
-enum class Category : unsigned char {
-    Cpu, Firmware, Disk, Nic, Network, Ram, Process,
-    Registry, Filesystem, Device, Monitor, Audio, Usb, Debugger, Timing
-};
-struct Finding {
-    Category     category;
-    std::wstring name;
-    std::wstring detail;
-    int          weight;
-    bool         fatal;
-};
-using Findings = std::vector<Finding>;
-inline void Add(Findings& out, Category c, std::wstring n, std::wstring d, int w, bool f = false) {
-    out.push_back(Finding{ c, std::move(n), std::move(d), w, f });
-}
-} // namespace vmdet
+#include "vmdet.hpp"
 
 namespace vmdet::reg {
 std::vector<std::wstring> SubKeys(HKEY root, const std::wstring& sub);
