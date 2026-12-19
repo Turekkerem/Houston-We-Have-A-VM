@@ -100,6 +100,10 @@ BOOL CALLBACK EnumProc(HWND hwnd, LPARAM lp) {
 
 Findings Run() {
     Findings out;
+    // All Category::Debugger findings below are fatal=true: vmdet::Evaluate() excludes them
+    // from the gradient score and instead sets debuggerAttached, which always wins as the
+    // DEBUGGER ACTIVE verdict (see vmdet.hpp). Their numeric weight is now unused for scoring
+    // and kept only as a relative severity note in comments/future use.
 
     if (::IsDebuggerPresent())
         Add(out, Category::Debugger, L"IsDebuggerPresent", L"PEB->BeingDebugged = TRUE", 40, true);

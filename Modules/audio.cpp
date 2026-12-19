@@ -43,7 +43,7 @@ Findings Run() {
         Add(out, Category::Audio, L"Audio device", name, 0);
         if (ContainsAny(name + L" " + Field(row, L"Manufacturer") + L" " + Field(row, L"ProductName"),
                 { L"VirtualBox", L"VMware", L"Hyper-V", L"QEMU", L"Virtual Audio" }))
-            Add(out, Category::Audio, L"Virtual audio card", name, 15);
+            Add(out, Category::Audio, L"Virtual audio card", name, 20);
     }
 
     return out;

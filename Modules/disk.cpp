@@ -122,6 +122,8 @@ Findings Run() {
                 static_cast<double>(p.size) / 1000000000.0, p.bus.c_str()), 0);
 
         if (p.bus == L"VIRTUAL" || p.bus == L"FILE-BACKED VIRTUAL")
+            // Tier A: strong, but a host can pass an NVMe/SATA disk through as "VIRTUAL" bus
+            // under some hypervisor configs, so keep one tier below an explicit vendor string.
             Add(out, Category::Disk, L"Virtual disk bus", p.bus, 30);
 
         if (p.product.find(L"VBOX") != std::wstring::npos ||
@@ -130,17 +132,21 @@ Findings Run() {
             p.product.find(L"Virtual") != std::wstring::npos ||
             p.product.find(L"Xen") != std::wstring::npos ||
             p.product.find(L"Bochs") != std::wstring::npos)
-            Add(out, Category::Disk, L"Virtual disk model", p.product, 35);
+            // Tier S: the vendor literally put its name in the disk model string.
+            Add(out, Category::Disk, L"Virtual disk model", p.product, 45);
 
+        // Dropped "Missing seek penalty": SSDs are the default on real hardware since ~2020,
+        // so this fired on almost every physical laptop too. Kept as 0 (visible, not scored).
         if (!p.seekPenalty)
-            Add(out, Category::Disk, L"Missing seek penalty", L"Common for SSD storage", 0);
+            Add(out, Category::Disk, L"Missing seek penalty", L"Common for SSD storage (not scored)", 0);
     }
 
     if (total == 0) {
-        Add(out, Category::Disk, L"No disks detected", L"Requires administrator privileges", 15);
+        // Weak: this usually just means "run without admin rights", not "this is a VM".
+        Add(out, Category::Disk, L"No disks detected", L"Requires administrator privileges", 5);
     } else if (total < k128GB) {
         Add(out, Category::Disk, L"Very small total capacity",
-            Fmt(L"%.1f GB (< 128 GB)", static_cast<double>(total) / 1000000000.0), 2);
+            Fmt(L"%.1f GB (< 128 GB)", static_cast<double>(total) / 1000000000.0), 5);
     } else if (total < k512GB) {
         Add(out, Category::Disk, L"Small total capacity",
             Fmt(L"%.1f GB (< 512 GB)", static_cast<double>(total) / 1000000000.0), 0);

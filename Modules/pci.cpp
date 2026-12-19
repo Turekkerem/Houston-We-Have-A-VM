@@ -45,7 +45,9 @@ Findings Run() {
                     L"VEN_80EE", L"VEN_15AD", L"VEN_1AF4",
                     L"VEN_1234", L"VEN_1B36", L"VEN_5842",
                     L"VEN_VBOX", L"VEN_VMWARE", L"VEN_QEMU" }))
-                Add(out, Category::Device, L"Virtual PCI vendor", vendorKey, 30);
+                // Tier A: the PCI vendor ID belongs to the emulated chipset, so this is strong
+                // but not Tier S - some pass-through configs can present a real vendor's ID.
+                Add(out, Category::Device, L"Virtual PCI vendor", vendorKey, 35);
         }
         ::RegCloseKey(pciKey);
     }

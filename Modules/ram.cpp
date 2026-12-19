@@ -52,9 +52,9 @@ Findings Run() {
     if (::GlobalMemoryStatusEx(&ms)) {
         const unsigned long long gb = ms.ullTotalPhys / 1073741824ull;
         Add(out, Category::Ram, L"Physical memory", Fmt(L"%llu GB", gb), 0);
-        if (gb <= 2)       Add(out, Category::Ram, L"Very little RAM (<=2 GB)", Fmt(L"%llu GB", gb), 5);
-        else if (gb <= 4)  Add(out, Category::Ram, L"Little RAM (<=4 GB)", Fmt(L"%llu GB", gb), 3);
-        else if (gb >= 16) Add(out, Category::Ram, L"Large RAM (>=16 GB)", Fmt(L"%llu GB", gb), -2);
+        if (gb <= 2)       Add(out, Category::Ram, L"Very little RAM (<=2 GB)", Fmt(L"%llu GB", gb), 10);
+        else if (gb <= 4)  Add(out, Category::Ram, L"Little RAM (<=4 GB)", Fmt(L"%llu GB", gb), 6);
+        else if (gb >= 16) Add(out, Category::Ram, L"Large RAM (>=16 GB)", Fmt(L"%llu GB", gb), -5);
     }
 
     if (!vmdet::wmi::Available()) return out;
@@ -70,7 +70,8 @@ Findings Run() {
 
         if (ContainsAny(manu + L" " + part,
                 { L"QEMU", L"VMware", L"VirtualBox", L"VBOX", L"Microsoft", L"Bochs", L"Xen", L"Parallels", L"VirtIO" }))
-            Add(out, Category::Ram, L"Memory described as virtual", manu + L" " + part, 10);
+            // Tier A: SMBIOS type 17 vendor/part strings, same trust level as the motherboard check.
+            Add(out, Category::Ram, L"Memory described as virtual", manu + L" " + part, 30);
 
         if (serial.empty() || ContainsAny(serial,
                 { L"Not Specified", L"None", L"To Be Filled", L"00000000" }))

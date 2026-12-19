@@ -45,7 +45,7 @@ Findings Run() {
         if (dev.find(L"QEMU") != std::wstring::npos ||
             dev.find(L"VBOX") != std::wstring::npos ||
             dev.find(L"VMWARE") != std::wstring::npos)
-            Add(out, Category::Usb, L"Virtual USB device", dev, 25);
+            Add(out, Category::Usb, L"Virtual USB device", dev, 30);
     }
 
     return out;

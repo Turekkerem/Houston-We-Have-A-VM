@@ -39,17 +39,21 @@ std::wstring Widen(const char* s) {
 
 struct Oui { BYTE prefix[3]; const wchar_t* name; int weight; };
 
+// Tier A (30): the OUI block is vendor-registered; a physical NIC essentially never has one of
+// these by chance. "host-only"/Hyper-V-switch adapters are weighted 0: a host-only adapter
+// coexisting with a real physical NIC is common and not evidence of running INSIDE a VM.
+// Hyper-V is kept lower (Tier C) since WSL2/Docker Desktop/dev VMs flip this on physical hosts.
 const Oui kOui[] = {
-    { { 0x08, 0x00, 0x27 }, L"VirtualBox",           5 },
-    { { 0x0A, 0x00, 0x27 }, L"VirtualBox host-only", 0 },
-    { { 0x00, 0x05, 0x69 }, L"VMware",               5 },
-    { { 0x00, 0x0C, 0x29 }, L"VMware",               5 },
-    { { 0x00, 0x1C, 0x14 }, L"VMware",               5 },
-    { { 0x00, 0x50, 0x56 }, L"VMware host-only",     0 },
-    { { 0x00, 0x15, 0x5D }, L"Hyper-V",              3 },
-    { { 0x00, 0x16, 0x3E }, L"Xen",                  10 },
-    { { 0x52, 0x54, 0x00 }, L"QEMU/KVM",             5 },
-    { { 0x00, 0x1C, 0x42 }, L"Parallels",            5 },
+    { { 0x08, 0x00, 0x27 }, L"VirtualBox",           30 },
+    { { 0x0A, 0x00, 0x27 }, L"VirtualBox host-only",  0 },
+    { { 0x00, 0x05, 0x69 }, L"VMware",               30 },
+    { { 0x00, 0x0C, 0x29 }, L"VMware",               30 },
+    { { 0x00, 0x1C, 0x14 }, L"VMware",               30 },
+    { { 0x00, 0x50, 0x56 }, L"VMware host-only",      0 },
+    { { 0x00, 0x15, 0x5D }, L"Hyper-V",               8 },
+    { { 0x00, 0x16, 0x3E }, L"Xen",                  25 },
+    { { 0x52, 0x54, 0x00 }, L"QEMU/KVM",             30 },
+    { { 0x00, 0x1C, 0x42 }, L"Parallels",            25 },
 };
 
 std::wstring MacToStr(const BYTE* a) {
@@ -103,10 +107,10 @@ Findings Run() {
 
         if (ContainsAny(desc, { L"VirtualBox", L"VMware", L"Hyper-V Virtual Ethernet", L"QEMU",
                                 L"Xen", L"Parallels", L"VirtIO" }))
-            Add(out, Category::Nic, L"Virtual adapter description", desc, 3);
+            Add(out, Category::Nic, L"Virtual adapter description", desc, 20);
 
         if (ContainsAny(pnp, { L"ROOT\\VBOXNET", L"VEN_15AD", L"VEN_80EE", L"VEN_1AF4", L"VEN_1234" }))
-            Add(out, Category::Nic, L"PnP ID of virtual adapter", pnp, 5);
+            Add(out, Category::Nic, L"PnP ID of virtual adapter", pnp, 30);
 
         if (a->IfType == IF_TYPE_SOFTWARE_LOOPBACK) continue;
 

@@ -42,27 +42,29 @@ bool ContainsAny(const std::wstring& hay, std::initializer_list<const wchar_t*> 
 Findings Run() {
     Findings out;
 
+    // Tier S: a driver SERVICE key existing means the driver is actually installed, not just
+    // copied to disk - about as certain as the file-level check in filesystem_artifacts.cpp.
     for (auto svc : kServices) {
         const std::wstring key = std::wstring(L"SYSTEM\\CurrentControlSet\\Services\\") + svc;
         if (vmdet::reg::Exists(HKEY_LOCAL_MACHINE, key))
-            Add(out, Category::Registry, L"Guest driver service", svc, 25);
+            Add(out, Category::Registry, L"Guest driver service", svc, 45);
     }
 
     for (auto tbl : kAcpiTables)
         if (vmdet::reg::Exists(HKEY_LOCAL_MACHINE, tbl))
-            Add(out, Category::Registry, L"Hypervisor ACPI table", tbl, 35);
+            Add(out, Category::Registry, L"Hypervisor ACPI table", tbl, 45);
 
     if (vmdet::reg::Exists(HKEY_LOCAL_MACHINE, L"SOFTWARE\\Oracle\\VirtualBox Guest Additions"))
-        Add(out, Category::Registry, L"VirtualBox Guest Additions", L"Software key", 35);
+        Add(out, Category::Registry, L"VirtualBox Guest Additions", L"Software key", 45);
 
     if (vmdet::reg::Exists(HKEY_LOCAL_MACHINE, L"SOFTWARE\\VMware, Inc.\\VMware Tools"))
-        Add(out, Category::Registry, L"VMware Tools", L"Software key", 35);
+        Add(out, Category::Registry, L"VMware Tools", L"Software key", 45);
 
     struct Ven { const wchar_t* id; const wchar_t* name; int weight; };
     static const Ven kVendors[] = {
-        { L"VEN_80EE", L"VirtualBox", 35 }, { L"VEN_15AD", L"VMware", 35 },
-        { L"VEN_1AF4", L"Red Hat virtio", 35 }, { L"VEN_1234", L"QEMU/Bochs", 35 },
-        { L"VEN_5853", L"Xen", 35 },
+        { L"VEN_80EE", L"VirtualBox", 40 }, { L"VEN_15AD", L"VMware", 40 },
+        { L"VEN_1AF4", L"Red Hat virtio", 40 }, { L"VEN_1234", L"QEMU/Bochs", 40 },
+        { L"VEN_5853", L"Xen", 40 },
     };
 
     for (const auto& v : kVendors) {
@@ -77,14 +79,14 @@ Findings Run() {
             L"HARDWARE\\DESCRIPTION\\System\\BIOS", L"SystemManufacturer")) {
         Add(out, Category::Registry, L"BIOS\\SystemManufacturer", *manu, 0);
         if (ContainsAny(*manu, { L"VMware", L"innotek", L"Oracle", L"QEMU", L"Bochs", L"Xen", L"Microsoft" }))
-            Add(out, Category::Registry, L"Virtual system manufacturer", *manu, 30);
+            Add(out, Category::Registry, L"Virtual system manufacturer", *manu, 40);
     }
 
     if (auto prod = vmdet::reg::ReadString(HKEY_LOCAL_MACHINE,
             L"HARDWARE\\DESCRIPTION\\System\\BIOS", L"SystemProductName")) {
         Add(out, Category::Registry, L"BIOS\\SystemProductName", *prod, 0);
         if (ContainsAny(*prod, { L"VirtualBox", L"VMware Virtual", L"Virtual Machine", L"Standard PC", L"Bochs" }))
-            Add(out, Category::Registry, L"Virtual product name", *prod, 30);
+            Add(out, Category::Registry, L"Virtual product name", *prod, 40);
     }
 
     return out;

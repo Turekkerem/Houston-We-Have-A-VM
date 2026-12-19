@@ -66,10 +66,13 @@ Findings Run() {
         const std::wstring both = manu + L" | " + model;
         Add(out, Category::Firmware, L"Win32_ComputerSystem", both, 0);
         if (ContainsAny(both, { L"VMware", L"VirtualBox", L"innotek", L"Oracle", L"QEMU", L"Bochs",
-                                L"Xen", L"Parallels", L"Virtual Machine" }))
-            Add(out, Category::Firmware, L"Virtual computer manufacturer/model", both, 40);
+                                L"Xen", L"Parallels", L"Virtual Machine",
+                                // cloud hypervisors: sandboxes increasingly run in the cloud, not just local VMs
+                                L"Amazon EC2", L"Google Compute Engine", L"Google", L"DigitalOcean",
+                                L"OpenStack Compute", L"Microsoft Corporation" }))
+            Add(out, Category::Firmware, L"Virtual computer manufacturer/model", both, 45);
         if (ContainsAny(manu, { L"Dell", L"HP", L"Lenovo", L"ASUS", L"MSI", L"Gigabyte", L"ASRock", L"Apple" }))
-            Add(out, Category::Firmware, L"Physical manufacturer", manu, -8);
+            Add(out, Category::Firmware, L"Physical manufacturer", manu, -10);
     }
 
     for (const auto& row : vmdet::wmi::Query(
@@ -79,7 +82,7 @@ Findings Run() {
         const std::wstring sn = Field(row, L"SerialNumber");
         Add(out, Category::Firmware, L"BIOS", manu + L" | " + ver + L" | SN=" + sn, 0);
         if (ContainsAny(manu + L" " + ver, { L"VBOX", L"VMware", L"SeaBIOS", L"QEMU", L"BOCHS", L"Xen", L"VirtualBox" }))
-            Add(out, Category::Firmware, L"Virtual BIOS vendor", manu + L" " + ver, 40);
+            Add(out, Category::Firmware, L"Virtual BIOS vendor", manu + L" " + ver, 45);
     }
 
     for (const auto& row : vmdet::wmi::Query(L"SELECT Manufacturer, Product FROM Win32_BaseBoard")) {
@@ -87,7 +90,7 @@ Findings Run() {
         const std::wstring prod = Field(row, L"Product");
         Add(out, Category::Firmware, L"Motherboard", manu + L" | " + prod, 0);
         if (ContainsAny(manu + L" " + prod, { L"Oracle", L"VMware", L"QEMU", L"VirtualBox", L"innotek" }))
-            Add(out, Category::Firmware, L"Virtual motherboard", manu + L" " + prod, 35);
+            Add(out, Category::Firmware, L"Virtual motherboard", manu + L" " + prod, 35);  // Tier A: one layer above WMI, still spoofable the same way
     }
 
     for (const auto& row : vmdet::wmi::Query(
@@ -106,9 +109,9 @@ Findings Run() {
 
     struct Marker { const char* needle; const wchar_t* name; int weight; };
     static const Marker kMarkers[] = {
-        { "vbox", L"VBOX", 35 }, { "vmware", L"VMWARE", 35 }, { "qemu", L"QEMU", 35 },
-        { "bochs", L"BOCHS", 35 }, { "xen", L"XEN", 35 }, { "parallels", L"PARALLELS", 35 },
-        { "seabios", L"SeaBIOS", 30 },
+        { "vbox", L"VBOX", 45 }, { "vmware", L"VMWARE", 45 }, { "qemu", L"QEMU", 45 },
+        { "bochs", L"BOCHS", 45 }, { "xen", L"XEN", 45 }, { "parallels", L"PARALLELS", 45 },
+        { "seabios", L"SeaBIOS", 35 },
     };
 
     for (const auto& m : kMarkers) {
@@ -124,6 +127,8 @@ Findings Run() {
             if (eq) { found = true; break; }
         }
         if (found)
+            // Tier S: bypasses WMI entirely (reads the physical firmware table), the hardest
+            // single check in this tool to spoof without touching the hypervisor config itself.
             Add(out, Category::Firmware, std::wstring(L"SMBIOS contains: ") + m.name,
                 L"Raw RSMB table", m.weight);
     }

@@ -43,14 +43,16 @@ const wchar_t* kDirs[] = {
 Findings Run() {
     Findings out;
 
+    // Tier S: the driver file / tools directory existing on disk is about as certain as this
+    // tool can get short of reading the raw SMBIOS table.
     for (auto path : kDrivers)
         if (::GetFileAttributesW(path) != INVALID_FILE_ATTRIBUTES)
-            Add(out, Category::Filesystem, L"Guest driver file", path, 25);
+            Add(out, Category::Filesystem, L"Guest driver file", path, 45);
 
     for (auto dir : kDirs) {
         const DWORD attr = ::GetFileAttributesW(dir);
         if (attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY))
-            Add(out, Category::Filesystem, L"Guest tools directory", dir, 30);
+            Add(out, Category::Filesystem, L"Guest tools directory", dir, 45);
     }
 
     wchar_t vol[MAX_PATH]{};
