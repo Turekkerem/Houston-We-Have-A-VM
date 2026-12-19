@@ -32,6 +32,7 @@ const wchar_t* CategoryName(Category c) {
     case Category::Usb:        return L"USB";
     case Category::Debugger:   return L"DEBUGGER";
     case Category::Timing:     return L"TIMING";
+    case Category::System:     return L"SYSTEM";
     }
     return L"?";
 }
@@ -53,6 +54,7 @@ const char* CategoryNameAscii(Category c) {
     case Category::Usb:        return "USB";
     case Category::Debugger:   return "DEBUGGER";
     case Category::Timing:     return "TIMING";
+    case Category::System:     return "SYSTEM";
     }
     return "?";
 }
@@ -71,6 +73,7 @@ const wchar_t* VerdictName(vmdet::Verdict v) {
     case vmdet::Verdict::ProbablyBareMetal: return L"PROBABLY PHYSICAL MACHINE";
     case vmdet::Verdict::Suspicious:        return L"SUSPICIOUS";
     case vmdet::Verdict::VirtualMachine:    return L"VIRTUAL ENVIRONMENT";
+    case vmdet::Verdict::AnalysisToolsActive: return L"ANALYSIS TOOLS ACTIVE";
     case vmdet::Verdict::DebuggerAttached:  return L"DEBUGGER ACTIVE";
     }
     return L"?";
@@ -82,7 +85,12 @@ WORD VerdictColor(vmdet::Verdict v) {
     case vmdet::Verdict::ProbablyBareMetal: return FOREGROUND_GREEN;
     case vmdet::Verdict::Suspicious:        return FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_INTENSITY;
     case vmdet::Verdict::VirtualMachine:    return FOREGROUND_RED | FOREGROUND_INTENSITY;
-    case vmdet::Verdict::DebuggerAttached:  return FOREGROUND_RED | FOREGROUND_BLUE | FOREGROUND_INTENSITY;
+    // purple/magenta, as requested: a known forensic/RE tool is literally running right now
+    case vmdet::Verdict::AnalysisToolsActive: return FOREGROUND_RED | FOREGROUND_BLUE | FOREGROUND_INTENSITY;
+    // bright white on red: the single most urgent state (an active debugger), kept visually
+    // distinct from AnalysisToolsActive's purple
+    case vmdet::Verdict::DebuggerAttached:
+        return FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE | FOREGROUND_INTENSITY | BACKGROUND_RED;
     }
     return FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE;
 }
@@ -131,7 +139,7 @@ void PrintDetailed(const vmdet::Report& r) {
 
     ::wprintf(L"\n=== DETECTION REPORT ===\n\n");
 
-    for (unsigned i = 0; i <= static_cast<unsigned>(vmdet::Category::Timing); ++i) {
+    for (unsigned i = 0; i <= static_cast<unsigned>(vmdet::Category::System); ++i) {
         const auto category = static_cast<vmdet::Category>(i);
         ::SetConsoleTextAttribute(console, FOREGROUND_BLUE | FOREGROUND_GREEN | FOREGROUND_INTENSITY);
         ::wprintf(L"\n[%ls]\n", vmdet::CategoryName(category));
@@ -156,7 +164,13 @@ void PrintDetailed(const vmdet::Report& r) {
     ::wprintf(L"\n---\nResult: %d/100\n", r.score);
     ::SetConsoleTextAttribute(console, VerdictColor(r.verdict));
     ::wprintf(L"Verdict: %ls\n", VerdictName(r.verdict));
+    if (r.verdict == vmdet::Verdict::AnalysisToolsActive)
+        ::wprintf(L"  -> highest-weight running tool: %ls (weight %d)\n",
+                  r.topAnalysisTool.c_str(), r.topAnalysisToolWeight);
     ::SetConsoleTextAttribute(console, info.wAttributes);
+    if (r.verdict == vmdet::Verdict::AnalysisToolsActive || r.verdict == vmdet::Verdict::DebuggerAttached)
+        ::wprintf(L"Note: the VM-likelihood score above (%d/100) is independent of this verdict -\n"
+                  L"      it still reflects only virtualization artifacts, not tool/debugger presence.\n", r.score);
 }
 
 } // namespace
@@ -166,7 +180,7 @@ void PrintHowMany(const vmdet::Report& r) {
 
     unsigned totalDetected = 0;
     unsigned totalReported = 0;
-    for (unsigned i = 0; i <= static_cast<unsigned>(vmdet::Category::Timing); ++i) {
+    for (unsigned i = 0; i <= static_cast<unsigned>(vmdet::Category::System); ++i) {
         const auto category = static_cast<vmdet::Category>(i);
         unsigned detected = 0;
         unsigned reported = 0;
@@ -225,6 +239,7 @@ int Run(const wchar_t* commandLine) {
     collect(vmdet::mod::audio::Run());
     collect(vmdet::mod::usb::Run());
     collect(vmdet::mod::timing::Run());
+    collect(vmdet::mod::system::Run());
     vmdet::wmi::Shutdown();
 
     vmdet::Evaluate(report);
@@ -232,6 +247,8 @@ int Run(const wchar_t* commandLine) {
         const bool detected = report.verdict != vmdet::Verdict::BareMetal &&
                               report.verdict != vmdet::Verdict::ProbablyBareMetal;
         ::printf("%d\n", detected ? 1 : 0);
+        if (report.verdict == vmdet::Verdict::AnalysisToolsActive)
+            ::printf("tool=%ls weight=%d\n", report.topAnalysisTool.c_str(), report.topAnalysisToolWeight);
         return 0;
     } else if (mode == OutputMode::HowMany) {
         PrintHowMany(report);
